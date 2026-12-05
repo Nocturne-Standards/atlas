@@ -1,0 +1,15 @@
+transfer_contract.wasm
+
+The Dusk Network genesis transfer contract, as bytecode.
+
+- Licence: Mozilla Public License 2.0 (MPL-2.0), Copyright (c) DUSK NETWORK.
+  The licence text is `LICENSE-MPL-2.0` in this folder. The MPL covers this
+  one file only; everything else in this repository is Apache-2.0.
+- Upstream: dusk-network/rusk `rusk-recovery/assets/transfer_contract.wasm`.
+  Source for MPL compliance is the upstream Dusk repository at the dusk-core
+  tag the file was built from (dusk-core 1.7.0 here).
+- sha256 a78d3f27c8ad686c255a426d2ab877c3accaaea22bdf0db7378509ab2b67c938,
+  pinned by `tests/moonlight.rs`; any other byte sequence fails that test.
+- Use: the genesis contract of the Moonlight test suite, so `caller`,
+  `callstack` and `public_sender` are what the chain gives. It is test data,
+  never deployed on a chain and never linked into a contract.

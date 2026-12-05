@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/atlas-encoding",
+    "crates/atlas",
+    "crates/atlas-test-proxy",
+    "crates/atlas-event-decoder",
+    "crates/atlas-example-counter",
+    "crates/atlas-example-front",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.94"
+license = "Apache-2.0"
+repository = "https://github.com/Nocturne-Standards/atlas"
+
+# Contract bytecode is part of the release: the size-optimised LTO profile keeps
+# the WASM small. Changing this profile changes the release hash.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1

@@ -1,0 +1,18 @@
+# Leak checks on every pull request and on main: scripts/check-public-ci.sh
+# (local paths, credential patterns, commit messages). gitleaks runs in ci.yml.
+name: public-ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+      - name: name-free checks
+        run: scripts/check-public-ci.sh "origin/${{ github.base_ref || 'main' }}"

@@ -1,0 +1,9 @@
+# Build artifacts
+/target/
+# JS side tools
+node_modules/
+
+# Local secrets and OS files never belong in the tree.
+.env
+.env.*
+.DS_Store

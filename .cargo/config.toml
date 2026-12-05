@@ -1,0 +1,6 @@
+# macOS dev builds default to split-debuginfo = "unpacked", which leaves
+# .rcgu.o files in target/debug/deps that cargo never removes. "off" keeps full
+# debug info inside the binary (debuggers still work) and leaves no .o files
+# behind, which keeps target/ small.
+[profile.dev]
+split-debuginfo = "off"
