@@ -32,7 +32,7 @@ rkyv = { version = "=0.7.46", default-features = false, features = ["size_32", "
 knot-encoding = { package = "nocturne-knot-encoding", version = "0.1", features = ["call-types"] }
 # tests/moonlight.rs: the transfer fixture's pin, and a VM state folder that is
 # removed on drop. Versions already in the lockfile.
-sha2 = { version = "=0.10.9", default-features = false }
+sha2 = { version = "=0.11.3", default-features = false }
 tempfile = "=3.27.0"
 
 [features]
