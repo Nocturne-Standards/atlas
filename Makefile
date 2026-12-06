@@ -90,6 +90,15 @@ release-wasm-check: release-wasm ## release-wasm, then fail unless the hash equa
 		fi; \
 		echo "release-wasm-check: matches $(RELEASE_PIN)"
 
+# Guards the wasm-opt step: it must not feed its own output back in.
+.PHONY: check-wasm-idempotent
+check-wasm-idempotent: ## Run `make wasm` twice and fail if atlas.wasm's sha256 differs
+	@f=target/contract/$(WASM_TARGET)/release/atlas.wasm; \
+		$(MAKE) wasm >/dev/null && first=$$(shasum -a 256 $$f | cut -d' ' -f1) && \
+		$(MAKE) wasm >/dev/null && second=$$(shasum -a 256 $$f | cut -d' ' -f1) && \
+		echo "first:  $$first" && echo "second: $$second" && \
+		test "$$first" = "$$second" || { echo "check-wasm-idempotent: sha256 changed between builds"; exit 1; }
+
 .PHONY: test
 test: wasm knot-wasm ## Build WASM then cargo test --locked --workspace --release
 	@test -f "$(KNOT_REGISTRY_WASM)" && test -f "$(KNOT_PROPOSALS_WASM)" && test -f "$(KNOT_REGISTRY_DATA_WASM)" && test -f "$(KNOT_PROPOSALS_DATA_WASM)"

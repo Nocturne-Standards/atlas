@@ -79,6 +79,9 @@ DD_WASM_FILE := $(DD_WASM_DIR)/$(CRATE_NAME).wasm
 # -----------------------------------------------------------------------------
 
 # Usage: $(call optimize-wasm,path/to/file.wasm)
+# Cargo hard-links the release output to release/deps/. wasm-opt writes to a new
+# file that is moved over the release path: that replaces the link and never
+# rewrites the cargo output, so a second run starts from the same input.
 # With REQUIRE_WASM_OPT=1 (the root `make release-wasm`), a missing wasm-opt or
 # one that is not version $(WASM_OPT_VERSION) is an error: the deployed hash
 # depends on it.
@@ -89,7 +92,8 @@ define optimize-wasm
 			exit 1; \
 		fi; \
 		echo "Optimizing with wasm-opt $(WASM_OPT_LEVEL)..."; \
-		"$(WASM_OPT)" $(WASM_OPT_LEVEL) --strip-debug $(1) -o $(1); \
+		"$(WASM_OPT)" $(WASM_OPT_LEVEL) --strip-debug $(1) -o $(basename $(1)).opt.wasm && \
+		mv $(basename $(1)).opt.wasm $(1); \
 	elif [ "$(REQUIRE_WASM_OPT)" = "1" ]; then \
 		echo "Error: release builds need wasm-opt version $(WASM_OPT_VERSION) (binaryen). Not found."; \
 		exit 1; \

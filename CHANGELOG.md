@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- `make wasm` is idempotent: `wasm-opt` writes to a new file that is moved over `release/atlas.wasm`, so it no longer rewrites the hard-linked cargo output and re-optimises it on the next run. Before, a second run changed the hash (binaryen 116 on v1.0.0: 115,550 to 115,411 bytes). `make check-wasm-idempotent` builds twice and compares. The `make release-wasm` build (clean build) is unchanged.
+
 ## [1.0.0] — tag pending
 
 | Package | Version | Note |
