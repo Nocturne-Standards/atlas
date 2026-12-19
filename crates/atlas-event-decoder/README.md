@@ -13,13 +13,16 @@ atlas-event-decoder = { package = "nocturne-atlas-event-decoder", version = "1.0
 use atlas_event_decoder::decode;
 
 // `bytes` is the event payload; 1_000_000 is the version of the Atlas
-// that emitted it (1.0.0), which the caller supplies.
+// that emitted it (1.0.0; 1.0.1 is 1_000_001), which the caller supplies.
 let json = decode("atlas", "guardian_set", 1_000_000, &bytes)?;
 ```
 
 ## What it decodes
 
-Atlas 1.0.0 records (`SUPPORTED_VERSIONS`). A `service_updated` with the zero
+Atlas 1.0.0 (`1_000_000`) and 1.0.1 (`1_000_001`) records (`SUPPORTED_VERSIONS`).
+Both versions emit the same event layouts (1.0.1 only moved the toolchain to
+Rust 1.96.1; the layout goldens pass unchanged), so one decoder arm serves
+both. A `service_updated` with the zero
 id means the name was removed. Topics:
 
 | Topic | Payload |

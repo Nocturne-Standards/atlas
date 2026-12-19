@@ -2,7 +2,8 @@
 //!
 //! Dispatch is the contract name (`"atlas"`) plus the topic. `version` is the
 //! Atlas version the caller passes, packed
-//! `major * 1_000_000 + minor * 1_000 + patch`. It is not read from `bytes`. Atlas 1.0.0 (`1_000_000`) emits six payloads:
+//! `major * 1_000_000 + minor * 1_000 + patch`. It is not read from `bytes`. Atlas 1.0.0 (`1_000_000`) and
+//! 1.0.1 (`1_000_001`) emit the same six payloads:
 //! `guardian_set`, `guardian_accepted`, `service_updated`, `timelock_set`,
 //! `pending_scheduled` and `pending_cancelled` (which carries `execute_at`).
 //! A `service_updated` with the zero id means the name was removed. A release
@@ -26,8 +27,13 @@ use serde_json::{Value, json};
 /// Contract name for Atlas.
 pub const CONTRACT: &str = "atlas";
 
-/// Records this crate decodes: Atlas 1.0.0, encoded as `1_000_000`.
-pub const SUPPORTED_VERSIONS: &[u32] = &[1_000_000];
+/// Records this crate decodes: Atlas 1.0.0 (`1_000_000`) and 1.0.1 (`1_000_001`).
+///
+/// 1.0.1 only moved the toolchain from Rust 1.94.0 to 1.96.1 and changed no
+/// event layout: the rkyv layout goldens in `atlas-encoding` pass unchanged on
+/// 1.96.1. So both versions share one decoder arm per topic. A release that
+/// changes a layout must not be added here until it has its own arm.
+pub const SUPPORTED_VERSIONS: &[u32] = &[1_000_000, 1_000_001];
 
 /// `(contract, topic)` arms this crate decodes.
 pub const ARMS: &[(&str, &str)] = &[

@@ -11,6 +11,8 @@ use serde::de::DeserializeOwned;
 
 /// Atlas 1.0.0, packed.
 const VERSION: u32 = 1_000_000;
+/// Atlas 1.0.1, packed. Same event layouts as 1.0.0.
+const VERSION_1_0_1: u32 = 1_000_001;
 
 const SERVICE_ID: ContractId = ContractId::from_bytes([0x0d; 32]);
 
@@ -95,15 +97,60 @@ fn topic_alone_does_not_dispatch() {
 
 #[test]
 fn version_comes_from_the_caller_not_the_bytes() {
-    assert_eq!(SUPPORTED_VERSIONS, &[VERSION]);
+    assert_eq!(SUPPORTED_VERSIONS, &[VERSION, VERSION_1_0_1]);
     let value = decode(CONTRACT, "timelock_set", VERSION, &bytes(TIMELOCK_SET_HEX)).expect("1.0.0");
     assert_eq!(value["version"], VERSION);
     assert_eq!(value["payload"]["blocks"], 86400);
 }
 
+/// Every arm with a golden payload, in `ARMS` order.
+fn arm_payloads() -> [(&'static str, &'static str); 6] {
+    [
+        ("guardian_set", GUARDIAN_SET_HEX),
+        ("guardian_accepted", GUARDIAN_ACCEPTED_HEX),
+        ("service_updated", SERVICE_UPDATED_HEX),
+        ("timelock_set", TIMELOCK_SET_HEX),
+        ("pending_scheduled", PENDING_SCHEDULED_HEX),
+        ("pending_cancelled", PENDING_CANCELLED_HEX),
+    ]
+}
+
+#[test]
+fn every_supported_version_decodes_every_arm_the_same() {
+    let payloads = arm_payloads();
+    // The table covers exactly the arms the crate lists.
+    let topics: Vec<&str> = payloads.iter().map(|(topic, _)| *topic).collect();
+    let arms: Vec<&str> = ARMS.iter().map(|(_, topic)| *topic).collect();
+    assert_eq!(topics, arms);
+
+    for (topic, hex_payload) in payloads {
+        let baseline = decode(CONTRACT, topic, VERSION, &bytes(hex_payload)).expect(topic);
+        for &version in SUPPORTED_VERSIONS {
+            let value = decode(CONTRACT, topic, version, &bytes(hex_payload)).expect(topic);
+            assert_eq!(value["version"], version, "{topic} {version}");
+            assert_eq!(value["payload"], baseline["payload"], "{topic} {version}");
+            assert_eq!(value["topic"], baseline["topic"], "{topic} {version}");
+        }
+    }
+}
+
+#[test]
+fn atlas_1_0_1_decodes_like_1_0_0() {
+    let old = decode(CONTRACT, "timelock_set", VERSION, &bytes(TIMELOCK_SET_HEX)).expect("1.0.0");
+    let new = decode(
+        CONTRACT,
+        "timelock_set",
+        VERSION_1_0_1,
+        &bytes(TIMELOCK_SET_HEX),
+    )
+    .expect("1.0.1");
+    assert_eq!(new["version"], VERSION_1_0_1);
+    assert_eq!(new["payload"], old["payload"]);
+}
+
 #[test]
 fn unsupported_versions_error() {
-    for version in [6_000, 999_999] {
+    for version in [6_000, 999_999, 1_000_002, 1_001_000, 2_000_000] {
         let err = decode(CONTRACT, "timelock_set", version, &bytes(TIMELOCK_SET_HEX)).unwrap_err();
         assert_eq!(err, DecodeError::UnsupportedVersion { version });
     }
