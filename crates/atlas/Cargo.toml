@@ -27,9 +27,6 @@ dusk-bytes = "=0.1.7"
 bytecheck = { version = "=0.6.12", default-features = false }
 rand = { version = "0.8.6", default-features = false }
 rkyv = { version = "=0.7.46", default-features = false, features = ["size_32", "validation"] }
-# Host-side e2e (tests/e2e_multisig.rs) needs knot proposal call types; not
-# linked into the Atlas contract WASM.
-knot-encoding = { package = "nocturne-knot-encoding", version = "0.1", features = ["call-types"] }
 # tests/moonlight.rs: the transfer fixture's pin, and a VM state folder that is
 # removed on drop. Versions already in the lockfile.
 sha2 = { version = "=0.10.9", default-features = false }
