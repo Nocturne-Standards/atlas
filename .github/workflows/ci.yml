@@ -47,7 +47,7 @@ jobs:
           submodules: recursive
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
-          version: v1.7.1
+          version: v1.11.0
       - run: make evm-fmt
       - run: make evm-test
       - run: make evm-script-test

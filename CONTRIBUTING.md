@@ -34,7 +34,7 @@ contract Makefiles. `cargo audit` needs `cargo-audit`
 (`cargo install cargo-audit --locked --version 0.22.2`, the CI version); accepted advisories live in
 `.cargo/audit.toml`.
 
-EVM (`evm/`): Foundry (this repo's CI pins `v1.7.1`), `python3`, `jq`, and
+EVM (`evm/`): Foundry (this repo's CI pins `v1.11.0`), `python3`, `jq`, and
 `git submodule update --init` so `forge-std` is present.
 
 ```bash
