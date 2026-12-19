@@ -1,4 +1,4 @@
-# Atlas workspace Makefile — wasm, knot-wasm, test, clippy, fmt.
+# Atlas workspace Makefile — wasm, test, clippy, fmt.
 # Not a generic contract template.
 
 WASM_TARGET := wasm32-unknown-unknown
@@ -8,46 +8,15 @@ SHA256 := $(shell command -v sha256sum >/dev/null 2>&1 && echo sha256sum || echo
 # Expected sha256 of the release atlas.wasm built on Linux by CI.
 RELEASE_PIN := crates/atlas/release/atlas.wasm.sha256
 
-# -----------------------------------------------------------------------------
-# Knot (public git) — WASM for atlas e2e against registry/proposals
-# -----------------------------------------------------------------------------
-
-KNOT_REPO ?= https://github.com/Nocturne-Standards/knot.git
-# Knot commit whose registry, proposals and data contracts the e2e suite builds.
-# It is the commit nocturne-knot-encoding 0.1.x was published from; keep the two
-# in step. Override with KNOT_REV=.
-KNOT_REV ?= 3ebcbf0db9b161180592c74159bfa5b71b705931
-KNOT_SRC := $(CURDIR)/target/knot-src
-KNOT_REGISTRY_WASM := $(KNOT_SRC)/target/contract/$(WASM_TARGET)/release/knot_registry.wasm
-KNOT_PROPOSALS_WASM := $(KNOT_SRC)/target/contract/$(WASM_TARGET)/release/knot_proposals.wasm
-# The data contracts bake in the Atlas id they call. The e2e suite deploys Atlas
-# under 0xa7 x 32 (ATLAS_ID in crates/atlas/tests/e2e_multisig.rs).
-KNOT_E2E_ATLAS_PIN := a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7
-KNOT_REGISTRY_DATA_WASM := $(KNOT_SRC)/target/contract/$(WASM_TARGET)/release/knot_registry_data.wasm
-KNOT_PROPOSALS_DATA_WASM := $(KNOT_SRC)/target/contract/$(WASM_TARGET)/release/knot_proposals_data.wasm
-
-.PHONY: knot-wasm
-knot-wasm: ## Clone knot @ KNOT_REV and build registry, proposals and their data contracts as WASM
-	@if [ -z "$(KNOT_REV)" ]; then \
-		echo "Error: KNOT_REV empty"; \
-		exit 1; \
-	fi
-	@if [ ! -d "$(KNOT_SRC)/.git" ]; then \
-		echo "Cloning knot → $(KNOT_SRC)"; \
-		git clone "$(KNOT_REPO)" "$(KNOT_SRC)"; \
-	fi
-	@echo "Checking out knot $(KNOT_REV)"
-	@git -C "$(KNOT_SRC)" fetch origin
-	@git -C "$(KNOT_SRC)" checkout -f "$(KNOT_REV)"
-	@$(MAKE) -C "$(KNOT_SRC)/crates/knot-registry" wasm
-	@$(MAKE) -C "$(KNOT_SRC)/crates/knot-proposals" wasm
-	@$(MAKE) -C "$(KNOT_SRC)/crates/knot-registry-data" wasm ATLAS_PIN_HEX=$(KNOT_E2E_ATLAS_PIN)
-	@$(MAKE) -C "$(KNOT_SRC)/crates/knot-proposals-data" wasm ATLAS_PIN_HEX=$(KNOT_E2E_ATLAS_PIN)
+# The example front door and the e2e suite deploy Atlas under 0xa7 x 32
+# (ATLAS_ID in crates/atlas/tests/e2e_example_consumer.rs); the front-door WASM
+# bakes in the Atlas id it calls.
+E2E_ATLAS_PIN := a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7
 
 .PHONY: example-wasm
 example-wasm: ## Build the counter and front-door example WASM
 	@$(MAKE) -C crates/atlas-example-counter wasm
-	@$(MAKE) -C crates/atlas-example-front wasm ATLAS_PIN_HEX=$(KNOT_E2E_ATLAS_PIN)
+	@$(MAKE) -C crates/atlas-example-front wasm ATLAS_PIN_HEX=$(E2E_ATLAS_PIN)
 
 .PHONY: wasm
 wasm: ## Build atlas + atlas-test-proxy + example consumer contract WASM
@@ -100,14 +69,12 @@ check-wasm-idempotent: ## Run `make wasm` twice and fail if atlas.wasm's sha256 
 		test "$$first" = "$$second" || { echo "check-wasm-idempotent: sha256 changed between builds"; exit 1; }
 
 .PHONY: test
-test: wasm knot-wasm ## Build WASM then cargo test --locked --workspace --release
-	@test -f "$(KNOT_REGISTRY_WASM)" && test -f "$(KNOT_PROPOSALS_WASM)" && test -f "$(KNOT_REGISTRY_DATA_WASM)" && test -f "$(KNOT_PROPOSALS_DATA_WASM)"
-	@ATLAS_PIN_HEX=$(KNOT_E2E_ATLAS_PIN) cargo test --locked --workspace --release
+test: wasm ## Build WASM then cargo test --locked --workspace --release
+	@ATLAS_PIN_HEX=$(E2E_ATLAS_PIN) cargo test --locked --workspace --release
 
 .PHONY: clippy
-clippy: wasm knot-wasm ## Workspace clippy then wasm-target clippy for contracts
-	@test -f "$(KNOT_REGISTRY_WASM)" && test -f "$(KNOT_PROPOSALS_WASM)" && test -f "$(KNOT_REGISTRY_DATA_WASM)" && test -f "$(KNOT_PROPOSALS_DATA_WASM)"
-	@ATLAS_PIN_HEX=$(KNOT_E2E_ATLAS_PIN) cargo clippy --locked --workspace --all-targets --release -- -D warnings
+clippy: wasm ## Workspace clippy then wasm-target clippy for contracts
+	@ATLAS_PIN_HEX=$(E2E_ATLAS_PIN) cargo clippy --locked --workspace --all-targets --release -- -D warnings
 	@$(MAKE) -C crates/atlas clippy
 	@$(MAKE) -C crates/atlas-test-proxy clippy
 

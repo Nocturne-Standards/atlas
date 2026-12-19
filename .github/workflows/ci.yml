@@ -31,9 +31,7 @@ jobs:
           command -v python3
           command -v rg
       - run: cargo fmt --all --check
-      # Contract WASM first: host tests include_bytes! the artifacts, and
-      # `make knot-wasm` clones public Nocturne-Standards/knot at the
-      # KNOT_REV (Makefile) to build the knot registry, proposals and data WASM.
+      # Contract WASM first: host tests include_bytes! the artifacts.
       - run: make wasm
       - run: make clippy
       - run: make test
@@ -103,7 +101,6 @@ jobs:
           before="$(sha256sum "$wasm" | cut -d' ' -f1)"
           make -C crates/atlas-test-proxy wasm
           make example-wasm
-          make knot-wasm
           cargo test --release --locked -p nocturne-atlas
           after="$(sha256sum "$wasm" | cut -d' ' -f1)"
           test "$before" = "$after"
