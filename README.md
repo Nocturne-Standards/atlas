@@ -89,7 +89,7 @@ Toolchain **1.94.0** is a wire-format pin: do not bump it without re-running
 the layout goldens.
 
 ```bash
-make test        # atlas.wasm, test proxy, knot WASM, then cargo test --workspace --release
+make test        # atlas.wasm, test proxy, example WASM, then cargo test --workspace --release
 make clippy
 make fmt
 make evm-test    # Foundry; run `git submodule update --init` first for forge-std
@@ -101,11 +101,6 @@ make release-wasm-check   # deploy build: fails unless the hash equals the commi
 116) and prints its sha256. `crates/atlas/release/atlas.wasm.sha256` holds the
 committed hash and CI runs `make release-wasm-check` against it. See
 [`docs/deploy.md`](docs/deploy.md) and [`docs/versioning.md`](docs/versioning.md).
-
-`make knot-wasm` clones [Nocturne-Standards/knot](https://github.com/Nocturne-Standards/knot)
-at the commit named by `KNOT_REV` in the `Makefile` and builds the registry, proposals and
-data contracts for the end-to-end tests. It needs network on a cold
-`target/knot-src`.
 
 ## Versions and docs
 

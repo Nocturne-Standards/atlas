@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Atlas no longer depends on Knot. The `nocturne-knot-encoding` dev-dependency of `nocturne-atlas` is removed, together with the `knot-wasm` Makefile target, `KNOT_REV` and the CI step that cloned Knot. `make test` and `make clippy` need no other repository. The guardian-rotation and `call_raw` end-to-end test (`crates/atlas/tests/e2e_multisig.rs`) moves to Knot, which already builds a real Atlas; Atlas keeps `e2e_example_consumer.rs` and the guardian and timelock tests in `contract.rs`. Dependency now runs one way: Knot depends on Atlas. No contract change.
 - `make wasm` is idempotent: `wasm-opt` writes to a new file that is moved over `release/atlas.wasm`, so it no longer rewrites the hard-linked cargo output and re-optimises it on the next run. Before, a second run changed the hash (binaryen 116 on v1.0.0: 115,550 to 115,411 bytes). `make check-wasm-idempotent` builds twice and compares. The `make release-wasm` build (clean build) is unchanged.
 
 ## [1.0.0] — 2026-12-05

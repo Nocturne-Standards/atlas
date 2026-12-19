@@ -20,11 +20,8 @@ make test
 ```
 
 `make test` builds `atlas.wasm`, `atlas_test_proxy.wasm` and the two example
-contracts' WASM, then runs
-`make knot-wasm`, which clones
-[Nocturne-Standards/knot](https://github.com/Nocturne-Standards/knot) at the
-commit named by `KNOT_REV` in the `Makefile` under `target/knot-src` and builds
-`knot_registry.wasm`, `knot_proposals.wasm` and their two data contracts for the end-to-end test.
+contracts' WASM, then runs `cargo test --locked --workspace --release`. It needs
+no other repository.
 Deploy builds use `make release-wasm` (needs `wasm-opt` from binaryen version
 116; prints the `wasm_sha256`) on Linux. `crates/atlas/release/atlas.wasm.sha256`
 pins the hash of that build and CI runs `make release-wasm-check`, so a contract
@@ -32,7 +29,7 @@ change updates the pin in the same pull request. Panic messages carry source
 line numbers, so even a comment-only edit under `crates/atlas/src` changes the
 hash. See [`docs/deploy.md`](docs/deploy.md). On a Mac run
 `scripts/release-wasm-docker.sh` (Docker, builds HEAD): a macOS build is not
-byte-identical to the CI one. `make knot-wasm` needs network access on first run. `jq` is required by the
+byte-identical to the CI one. `jq` is required by the
 contract Makefiles. `cargo audit` needs `cargo-audit`
 (`cargo install cargo-audit --locked --version 0.22.2`, the CI version); accepted advisories live in
 `.cargo/audit.toml`.
