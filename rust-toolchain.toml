@@ -1,7 +1,7 @@
 [toolchain]
-# 1.94.0 is a wire-format guarantee for this crate's rkyv archived types,
+# 1.96.1 is a wire-format guarantee for this crate's rkyv archived types,
 # not just a build pin; re-run the layout goldens before bumping and
 # before any deploy that follows.
-channel = "1.94.0"
+channel = "1.96.1"
 targets = ["wasm32-unknown-unknown"]
 components = ["rust-src", "rustfmt", "cargo", "clippy"]

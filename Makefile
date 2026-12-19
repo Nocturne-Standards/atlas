@@ -28,8 +28,8 @@ wasm: ## Build atlas + atlas-test-proxy + example consumer contract WASM
 # hash printed here is the hash a deploy of this release submits.
 .PHONY: release-wasm
 release-wasm: ## Build atlas.wasm for deploy (wasm-opt required, clean build) and print its sha256
-	@test "$$(rustc --version | cut -d' ' -f2)" = "1.94.0" || { \
-		echo "release-wasm: rustc must be 1.94.0 (found: $$(rustc --version)). Use rustup so rust-toolchain.toml applies."; exit 1; }
+	@test "$$(rustc --version | cut -d' ' -f2)" = "1.96.1" || { \
+		echo "release-wasm: rustc must be 1.96.1 (found: $$(rustc --version)). Use rustup so rust-toolchain.toml applies."; exit 1; }
 	@if [ -f "$${CARGO_HOME:-$$HOME/.cargo}/config.toml" ] || [ -f "$${CARGO_HOME:-$$HOME/.cargo}/config" ]; then \
 		echo "release-wasm: note: a Cargo config exists in CARGO_HOME; [profile], [patch] or [source] there would change the bytes."; fi
 	@rm -rf target/contract
