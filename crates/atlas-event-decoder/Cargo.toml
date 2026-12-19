@@ -1,6 +1,6 @@
 [package]
 name = "nocturne-atlas-event-decoder"
-version = "1.0.0"
+version = "1.1.0"
 description = "Host decoder for Atlas events. Dispatch is the contract name plus topic. The caller passes the Atlas version."
 edition.workspace = true
 rust-version.workspace = true

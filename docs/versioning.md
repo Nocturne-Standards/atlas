@@ -11,7 +11,7 @@ them. Each workspace crate carries its own `version` in `Cargo.toml`:
 |---|---|---|---|
 | `nocturne-atlas` | `atlas`, `atlas.wasm` | 1.0.1 | never (`publish = false`, deployed as WASM) |
 | `nocturne-atlas-encoding` | `atlas_encoding` | 0.5.1 | crates.io with the Atlas 1.0.0 release |
-| `nocturne-atlas-event-decoder` | `atlas_event_decoder` | 1.0.0 | crates.io with the Atlas 1.0.0 release (host library) |
+| `nocturne-atlas-event-decoder` | `atlas_event_decoder` | 1.1.0 | crates.io (host library); 1.0.0 shipped with the Atlas 1.0.0 release, 1.1.0 adds Atlas 1.0.1 events |
 | `nocturne-atlas-test-proxy` | `atlas_test_proxy`, `atlas_test_proxy.wasm` | 0.3.0 | never (test fixture) |
 | `nocturne-atlas-example-counter` | `atlas_example_counter` | 0.1.0 | never (example) |
 | `nocturne-atlas-example-front` | `atlas_example_front` | 0.1.0 | never (example) |
