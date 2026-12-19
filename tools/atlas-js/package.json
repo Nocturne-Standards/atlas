@@ -15,6 +15,6 @@
     "test": "node --test test/*.test.js examples/call-facts/test/*.test.js"
   },
   "dependencies": {
-    "@dusk-network/networks": "0.4.0"
+    "@dusk-network/networks": "0.6.0"
   }
 }
