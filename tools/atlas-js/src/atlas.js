@@ -6,7 +6,7 @@
  * @module
  */
 
-import { accountToRawKey } from "@dusk-network/networks/account";
+import { accountToRawKey } from "@dusk-network/app-core/account";
 
 import {
   SIZE,

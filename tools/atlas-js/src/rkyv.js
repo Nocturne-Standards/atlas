@@ -11,7 +11,7 @@
  * @module
  */
 
-import { rawKeyToAccount } from "@dusk-network/networks/account";
+import { rawKeyToAccount } from "@dusk-network/app-core/account";
 
 const STRING_STRUCT_BYTES = 8;
 const STRING_INLINE_MAX = 7;
