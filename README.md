@@ -85,7 +85,7 @@ lands in the `finalize` transaction.
 
 ## Build and test
 
-Toolchain **1.94.0** is a wire-format pin: do not bump it without re-running
+Toolchain **1.96.1** is a wire-format pin: do not bump it without re-running
 the layout goldens.
 
 ```bash

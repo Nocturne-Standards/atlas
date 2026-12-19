@@ -9,7 +9,7 @@ them. Each workspace crate carries its own `version` in `Cargo.toml`:
 
 | Package | Rust path / WASM | Version | Published |
 |---|---|---|---|
-| `nocturne-atlas` | `atlas`, `atlas.wasm` | 1.0.0 | never (`publish = false`, deployed as WASM) |
+| `nocturne-atlas` | `atlas`, `atlas.wasm` | 1.0.1 | never (`publish = false`, deployed as WASM) |
 | `nocturne-atlas-encoding` | `atlas_encoding` | 0.5.1 | crates.io with the Atlas 1.0.0 release |
 | `nocturne-atlas-event-decoder` | `atlas_event_decoder` | 1.0.0 | crates.io with the Atlas 1.0.0 release (host library) |
 | `nocturne-atlas-test-proxy` | `atlas_test_proxy`, `atlas_test_proxy.wasm` | 0.3.0 | never (test fixture) |
@@ -27,7 +27,7 @@ changelog, not by a package:
 knot-warden is in the [knot](https://github.com/Nocturne-Standards/knot)
 repository, not here. Each project deploys its own Atlas and publishes its id.
 An Atlas reports its version: read it and check it is the one this tree
-documents. [`CHANGELOG.md`](../CHANGELOG.md) lists what 1.0.0 is.
+documents. [`CHANGELOG.md`](../CHANGELOG.md) lists what 1.0.0 and 1.0.1 are.
 
 Packages are named `nocturne-atlas-*` (the same pattern as Knot's
 `nocturne-knot-*`). Each sets `[lib] name`, so the Rust path and the built
@@ -58,11 +58,12 @@ files for the exact versions. Sign release tags (`git tag -s`) and protect
 
 ## Toolchain pin
 
-`rust-toolchain.toml` pins Rust 1.94.0. This is part of the wire format, not
+`rust-toolchain.toml` pins Rust 1.96.1. This is part of the wire format, not
 only a build convenience: the rkyv layout goldens in
 `crates/atlas-encoding/tests/layout_goldens.rs` were produced with it.
 Bumping the toolchain requires re-running the goldens before any deploy that
-follows.
+follows. The goldens passed unchanged on 1.96.1 (Atlas 1.0.1); 1.0.0 was built
+on 1.94.0.
 
 The `[profile.release]` in the root `Cargo.toml` (`opt-level = "z"`, LTO, one
 codegen unit) is pinned the same way. It decides the deployed WASM, so a change

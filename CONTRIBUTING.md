@@ -15,7 +15,7 @@ contracts in `evm/`.
 ## Development setup
 
 ```bash
-rustc --version   # 1.94.0 (rust-toolchain.toml installs it)
+rustc --version   # 1.96.1 (rust-toolchain.toml installs it)
 make test
 ```
 
@@ -56,7 +56,7 @@ bump the crate version, add a `PINNED-DIFFERENT-REDEPLOYED` entry to
 `CHANGELOG.md`, and regenerate the constants in the same PR with the reason
 stated.
 
-The toolchain pin (1.94.0) is part of that contract. Do not bump it without
+The toolchain pin (1.96.1) is part of that contract. Do not bump it without
 re-running the goldens. The workspace `[profile.release]` (`opt-level = "z"`,
 LTO, one codegen unit) is pinned for the same reason: changing it changes the
 contract WASM and its deployed hash.
