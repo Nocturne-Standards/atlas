@@ -5,7 +5,7 @@
 # abi::caller() is this contract. Not a deployed product.
 #
 # Prerequisites:
-#   - Rust 1.94.0 with wasm32-unknown-unknown (see rust-toolchain.toml)
+#   - Rust 1.96.1 with wasm32-unknown-unknown (see rust-toolchain.toml)
 #   - jq (for parsing cargo metadata)
 #   - wasm-opt (optional, for smaller binaries: https://github.com/WebAssembly/binaryen)
 #   - cargo-expand (optional, for macro expansion: cargo install cargo-expand)
@@ -99,6 +99,9 @@ all: wasm
 # Build targets
 # -----------------------------------------------------------------------------
 
+# --allow-undefined: since rustc 1.93 the wasm32-unknown-unknown target no longer
+# passes it, and the host imports (emit, hd, panic, caller, ...) are undefined
+# symbols the Dusk VM supplies at instantiation. Without the flag the link fails.
 .PHONY: wasm
 wasm: ## Build contract WASM (optimizes if wasm-opt available); needs ATLAS_PIN_HEX
 	@if [ -z "$(ATLAS_PIN_HEX)" ]; then \
@@ -107,7 +110,7 @@ wasm: ## Build contract WASM (optimizes if wasm-opt available); needs ATLAS_PIN_
 	@echo "Building contract WASM: $(CRATE_NAME)"
 	@CARGO_TARGET_DIR=$(CONTRACT_TARGET_DIR) \
 		ATLAS_PIN_HEX="$(ATLAS_PIN_HEX)" \
-		RUSTFLAGS="$(RUSTFLAGS) --remap-path-prefix $(HOME)= -C link-args=-zstack-size=$(STACK_SIZE)" \
+		RUSTFLAGS="$(RUSTFLAGS) --remap-path-prefix $(HOME)= -C link-args=-zstack-size=$(STACK_SIZE) -C link-arg=--allow-undefined" \
 		cargo build --locked \
 			--release \
 			--features $(CONTRACT_FEATURE) \

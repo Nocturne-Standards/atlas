@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { rawKeyToAccount } from "@dusk-network/networks/account";
+import { rawKeyToAccount } from "@dusk-network/app-core/account";
 
 import golden from "./fixtures/rkyv-goldens.json" with { type: "json" };
 import {

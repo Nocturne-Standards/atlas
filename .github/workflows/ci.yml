@@ -9,10 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: 1.94.0
+          toolchain: 1.96.1
           targets: wasm32-unknown-unknown
           components: "rustfmt, clippy, rust-src"
       - name: Install jq, python3, ripgrep
@@ -31,9 +31,7 @@ jobs:
           command -v python3
           command -v rg
       - run: cargo fmt --all --check
-      # Contract WASM first: host tests include_bytes! the artifacts, and
-      # `make knot-wasm` clones public Nocturne-Standards/knot at the
-      # KNOT_REV (Makefile) to build the knot registry, proposals and data WASM.
+      # Contract WASM first: host tests include_bytes! the artifacts.
       - run: make wasm
       - run: make clippy
       - run: make test
@@ -44,12 +42,12 @@ jobs:
   evm:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
-          version: v1.7.1
+          version: v1.11.0
       - run: make evm-fmt
       - run: make evm-test
       - run: make evm-script-test
@@ -63,7 +61,7 @@ jobs:
       run:
         working-directory: tools/atlas-js
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: node --version
       - run: npm ci --ignore-scripts
       - run: npm test
@@ -74,10 +72,10 @@ jobs:
   release-wasm:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: 1.94.0
+          toolchain: 1.96.1
           targets: wasm32-unknown-unknown
           components: "rust-src"
       - name: Install binaryen 116
@@ -103,7 +101,6 @@ jobs:
           before="$(sha256sum "$wasm" | cut -d' ' -f1)"
           make -C crates/atlas-test-proxy wasm
           make example-wasm
-          make knot-wasm
           cargo test --release --locked -p nocturne-atlas
           after="$(sha256sum "$wasm" | cut -d' ' -f1)"
           test "$before" = "$after"
@@ -135,7 +132,7 @@ jobs:
   deny:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install cargo-deny 0.20.2
         run: |
           curl -sSfL -o cargo-deny.tar.gz https://github.com/EmbarkStudios/cargo-deny/releases/download/0.20.2/cargo-deny-0.20.2-x86_64-unknown-linux-musl.tar.gz
@@ -147,7 +144,7 @@ jobs:
   gitleaks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history so gitleaks scans every commit in the push / PR range.
           fetch-depth: 0

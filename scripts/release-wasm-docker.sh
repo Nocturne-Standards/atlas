@@ -20,7 +20,7 @@ fi
 BINARYEN_URL="https://github.com/WebAssembly/binaryen/releases/download/version_116/binaryen-version_116-x86_64-linux.tar.gz"
 BINARYEN_SHA256="c55b74f3109cdae97490faf089b0286d3bba926bb6ea5ed00c8c784fc53718fd"
 
-# Pinned by digest: the toolchain is installed by rustup at 1.94.0 and binaryen
+# Pinned by digest: the toolchain is installed by rustup at 1.96.1 and binaryen
 # is checksummed, so the WASM does not depend on the image, but nothing should
 # be left floating in a deploy path.
 IMAGE="rust@sha256:f17e723020f87c1b4ac4ff6d73c9dfbb7d5cb978754c76641e47337d65f61e12"
@@ -49,7 +49,7 @@ docker run --rm --platform linux/amd64 \
     echo "$BINARYEN_SHA256  /tmp/binaryen.tar.gz" | sha256sum -c - >/dev/null
     tar -xzf /tmp/binaryen.tar.gz -C /tmp
     export PATH=/tmp/binaryen-version_116/bin:$PATH
-    rustup toolchain install 1.94.0 --profile minimal --target wasm32-unknown-unknown -c rust-src >/dev/null 2>&1
+    rustup toolchain install 1.96.1 --profile minimal --target wasm32-unknown-unknown -c rust-src >/dev/null 2>&1
     make release-wasm
     cp target/contract/wasm32-unknown-unknown/release/atlas.wasm /out/atlas.wasm
   ' | tee "$work/build.log" | grep -E "^(wasm-opt|size|sha256|pin):"

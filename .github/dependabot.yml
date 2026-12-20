@@ -21,7 +21,8 @@ updates:
         patterns:
           - "*"
 
-  # @dusk-network/networks is pinned exactly; a bump is reviewed by hand.
+  # @dusk-network/app-core and @dusk-network/networks are pinned exactly and move
+  # together (app-core peers networks); a bump is reviewed by hand.
   - package-ecosystem: npm
     directory: "/tools/atlas-js"
     schedule:

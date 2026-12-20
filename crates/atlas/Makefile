@@ -4,7 +4,7 @@
 # WASM + data-driver targets for the Atlas registry contract.
 #
 # Prerequisites:
-#   - Rust 1.94.0 with wasm32-unknown-unknown (see rust-toolchain.toml)
+#   - Rust 1.96.1 with wasm32-unknown-unknown (see rust-toolchain.toml)
 #   - jq (for parsing cargo metadata)
 #   - wasm-opt (optional, for smaller binaries: https://github.com/WebAssembly/binaryen)
 #
@@ -79,6 +79,9 @@ DD_WASM_FILE := $(DD_WASM_DIR)/$(CRATE_NAME).wasm
 # -----------------------------------------------------------------------------
 
 # Usage: $(call optimize-wasm,path/to/file.wasm)
+# Cargo hard-links the release output to release/deps/. wasm-opt writes to a new
+# file that is moved over the release path: that replaces the link and never
+# rewrites the cargo output, so a second run starts from the same input.
 # With REQUIRE_WASM_OPT=1 (the root `make release-wasm`), a missing wasm-opt or
 # one that is not version $(WASM_OPT_VERSION) is an error: the deployed hash
 # depends on it.
@@ -89,7 +92,8 @@ define optimize-wasm
 			exit 1; \
 		fi; \
 		echo "Optimizing with wasm-opt $(WASM_OPT_LEVEL)..."; \
-		"$(WASM_OPT)" $(WASM_OPT_LEVEL) --strip-debug $(1) -o $(1); \
+		"$(WASM_OPT)" $(WASM_OPT_LEVEL) --strip-debug $(1) -o $(basename $(1)).opt.wasm && \
+		mv $(basename $(1)).opt.wasm $(1); \
 	elif [ "$(REQUIRE_WASM_OPT)" = "1" ]; then \
 		echo "Error: release builds need wasm-opt version $(WASM_OPT_VERSION) (binaryen). Not found."; \
 		exit 1; \
@@ -118,11 +122,14 @@ all: wasm
 # Build targets
 # -----------------------------------------------------------------------------
 
+# --allow-undefined: since rustc 1.93 the wasm32-unknown-unknown target no longer
+# passes it, and the host imports (emit, hd, panic, caller, ...) are undefined
+# symbols the Dusk VM supplies at instantiation. Without the flag the link fails.
 .PHONY: wasm
 wasm: ## Build contract WASM (optimizes if wasm-opt available)
 	@echo "Building contract WASM: $(CRATE_NAME)"
 	@CARGO_TARGET_DIR=$(CONTRACT_TARGET_DIR) \
-		RUSTFLAGS="$(RUSTFLAGS) --remap-path-prefix $(CARGO_HOME_DIR)=/cargo --remap-path-prefix $(RUST_SYSROOT)=/sysroot --remap-path-prefix $(WORKSPACE_ROOT)=/workspace -C link-args=-zstack-size=$(STACK_SIZE)" \
+		RUSTFLAGS="$(RUSTFLAGS) --remap-path-prefix $(CARGO_HOME_DIR)=/cargo --remap-path-prefix $(RUST_SYSROOT)=/sysroot --remap-path-prefix $(WORKSPACE_ROOT)=/workspace -C link-args=-zstack-size=$(STACK_SIZE) -C link-arg=--allow-undefined" \
 		cargo build \
 			--release \
 			--locked \
