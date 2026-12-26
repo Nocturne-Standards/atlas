@@ -16,6 +16,6 @@
   },
   "dependencies": {
     "@dusk-network/app-core": "0.22.0",
-    "@dusk-network/networks": "0.6.0"
+    "@dusk-network/networks": "0.6.1"
   }
 }
